@@ -1,42 +1,55 @@
 name: Publish dashboard and daily wallpapers
+
 on:
   push:
     branches: [main]
   workflow_dispatch:
   schedule:
-    # 19:17 UTC = 00:47 the next day in India. Not a guaranteed execution time.
+    # 19:17 UTC = 00:47 the next day in India.
     - cron: '17 19 * * *'
+
 permissions:
   contents: read
   pages: write
   id-token: write
+
 concurrency:
   group: life-dashboard-pages
   cancel-in-progress: false
+
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+
     steps:
       - uses: actions/checkout@v6
+
       - uses: actions/configure-pages@v5
+
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
+
       - name: Install renderer
         run: |
           python -m pip install playwright==1.57.0
           python -m playwright install --with-deps chromium
+
       - name: Render the site and wallpapers
         run: python scripts/render_wallpapers.py
+
       - uses: actions/upload-pages-artifact@v4
         with:
           path: _site
+
   deploy:
     needs: build
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
+
     steps:
       - name: Deploy GitHub Pages
         id: deployment

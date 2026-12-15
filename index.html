@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f4f3ed">
+<title>Life / Execution</title>
+<!--
+================================================================================
+LIFE / EXECUTION | MASTER PROJECT CONTEXT | v1.0 | 15 Dec 2026
+READ THIS BRIEF BEFORE EDITING. It travels with index.html so a new LLM does not
+need the original conversation. Preserve all decisions unless explicitly changed.
+
+PURPOSE: A personal, minimal, glanceable life calendar and execution dashboard.
+It combines lifetime perspective with immediate business execution. It is not a
+habit tracker, journal, task manager, or prediction of death. The user wants to
+see how much time has passed and what remains, not a productivity suite.
+
+PERSONAL CONFIGURATION: DOB 7 July 1999; planning horizon 70 years (7 July 2069).
+Use Asia/Kolkata civil dates for all calculations; do not print "As of IST".
+The horizon is a planning assumption, not a prediction. Do not display the full
+birth-to-horizon date range. Keep only the current date in the upper-right.
+Milestones all start 15 December 2026, simultaneously, not sequentially:
+  1. Short Form Launch, 15 days, muted green, last day 29 Dec 2026.
+  2. Agency + Short Form, 90 days, muted purple, last day 14 Mar 2027.
+     Earlier name was Long Agency; user renamed it in the refinement.
+  3. Agency Plus, 180 days, muted amber/orange, last day 12 Jun 2027.
+Count start date as day one. Today is still available: on 15 Dec count 15/90/180,
+on 16 Dec count 14/89/179, on 29 Dec 1/76/166. On 30 Dec first is 0. Never show
+negative days. Time elapsed is NOT proof of goal completion; say "Window ended".
+Do not automatically reset or invent new milestones. Highlight the closest active
+milestone; preserve descending numbers in the first (15-day) strip. Other strips
+show individual day cells and a prominent remaining-day count; current day is
+solid, elapsed days muted, future days pale. Milestones run concurrently.
+
+DESIGN HISTORY: Original 24 concepts, selected 23 Seven Decades as base; 10
+Mission Control life status; 21 Calendar Strips for daily milestone boxes; 06 Time
+Runway inspired shared 30-day marks; 04 Editorial phrase. Four refined concepts
+A/B/C/D produced; final user explicitly chose A (Classic Seven Decades), NOT
+hybrid/B/C/D. Preserve its warm Paper palette and structure. The final user asked
+to remove the separate Execution Runway, omit extraneous date range and "as of
+IST", and said aligned day marks were optional. Final implementation retains
+subtle 30-day ticks under the 180-day strip on wide screens; no separate runway.
+Life status: % lived, calendar age, days lived, days ahead, full weeks lived.
+Seven decade grids, each 120 months (12 columns x 10 years), 840 total months;
+rows represent ages, not calendar years. Mark completed months, current month,
+future months. Desktop seven across, mobile four then three. Month granularity
+chosen after exploring weekly and yearly options, for legibility on all screens.
+Header EXACT: "Time is a finite resource." Footer EXACT equation:
+Speed × Focus × Volume × Time × Experiments = WIN
+Never replace WIN with success. Minimal and elegant; no neon or red. Green for
+launch/action, purple for development/strategy, amber for expansion. Avoid
+asserting universal color-psychology rules. Paper tones; generous whitespace,
+crisp typography, fine card borders, readable statistics, no decoration.
+
+DEPLOYMENT: One self-contained index.html, inline CSS/JS, no CDN/fonts/backend,
+no required external dependencies. GitHub Pages compatible; local file works.
+Default URL is live responsive dashboard. ?view=mobile is forced compact live
+view. ?view=mac-wallpaper, ?view=desktop-wallpaper, ?view=phone-wallpaper are
+clean previews and PNG export modes. ?date=YYYY-MM-DD is optional test override,
+not used in production links. View configuration is centrally defined below.
+Wallpaper design uses same source state; mac 2880x1800, desktop 3840x2160, phone
+1290x2796 are presets, not assumed actual screen sizes. Phone wallpaper leaves
+room for the lock-screen clock and bottom controls; Mac leaves menu/dock space.
+Native wallpaper cannot be changed by the site alone. Optional GitHub Pages
+workflow builds daily PNGs at stable URLs, while OS automation fetches/applies.
+Do not require multiple repos or duplicate hardcoded milestone values.
+
+FUTURE LLM EDITING CONTRACT: Read this brief and CONFIG first. Keep data, date
+semantics, source-of-truth, responsive behavior, export API, privacy warning and
+visual hierarchy. Modify CONFIG rather than duplicated values. Preserve
+window.lifeDashboard.wallpaperPNG(kind) async API for optional automation.
+Update this brief and version history when intentional changes are made. Test
+start date, next day, last day, day after expiry, month and year boundaries, and
+all views. Verify no overflow, 840 life dots, 285 day cells, correct date in IST,
+valid PNG export. Do not add external services or public personal data without
+permission. Public GitHub Pages exposes this source and its DOB/goals, including
+comments; local-only usage avoids publishing it. Never claim 70 years is certain.
+
+VERSION HISTORY:
+2026-12-15: v1.0, approved Variation A, removed runway/date range/IST label,
+implemented live date logic, wallpaper exports and shared project context.
+================================================================================
+-->
+<style>
+:root{color-scheme:light;--bg:#f4f3ed;--ink:#27302a;--muted:#667367;--line:#dbe0d6;--paper:#fdfcf8;--green:#47785f}
+*{box-sizing:border-box}html{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--ink);background:var(--bg);font-variant-numeric:tabular-nums}body{margin:0;min-height:100vh}main{max-width:1640px;margin:auto;padding:0 12px}#scene{width:100%;display:flex;align-items:center;justify-content:center}#scene svg{display:block;width:100%;height:auto}#tools{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;padding:0 12px 24px}button,a.control{font:inherit;font-size:12px;font-weight:600;text-decoration:none;color:#425c48;background:#faf9f5;border:1px solid #d4dcd1;border-radius:8px;padding:9px 13px;cursor:pointer;white-space:nowrap}button:hover,a.control:hover{background:#e5ebe2}button:focus-visible,a:focus-visible{outline:2px solid #47785f;outline-offset:3px}button:disabled{opacity:.55;cursor:wait}.note{font-size:11px;color:var(--muted);text-align:center;margin:0 14px 14px}body.wallpaper main{max-width:none;padding:0;min-height:100vh;display:flex;flex-direction:column;justify-content:center}body.wallpaper #scene svg{max-width:100vw;max-height:calc(100vh - 66px);width:auto;height:auto;object-fit:contain}body.wallpaper #tools{padding:9px 8px 13px}body.wallpaper .note{display:none}.sr-only{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}@media(max-width:720px){main{max-width:520px;padding:0}#tools{gap:6px;padding-bottom:20px}button,a.control{font-size:11px;padding:8px 10px}body.wallpaper #scene svg{max-height:calc(100dvh - 75px)}}@media print{#tools,.note{display:none}main{padding:0;max-width:none}}
+</style>
+</head>
+<body><main><div id="scene" aria-live="off"></div><p class="sr-only" id="summary"></p><nav id="tools" aria-label="Dashboard and wallpaper controls"></nav><p class="note" id="note"></p></main>
+<script>
+'use strict';
+// ===== 1. SINGLE SOURCE OF TRUTH (edit this configuration) =====
+const CONFIG = {
+  version: '1.0', birth: '1999-07-07', lifespanYears: 70, timezone: 'Asia/Kolkata',
+  headline: 'Time is a finite resource.',
+  equation: 'Speed × Focus × Volume × Time × Experiments = WIN',
+  milestones: [
+    {name:'Short Form Launch', start:'2026-12-15', duration:15, color:'#47785f', light:'#deece3', stroke:'#aecabb', elapsed:'#bdc9bf'},
+    {name:'Agency + Short Form', start:'2026-12-15', duration:90, color:'#80639d', light:'#ede5f4', stroke:'#c9b8df', elapsed:'#c9c3d1'},
+    {name:'Agency Plus', start:'2026-12-15', duration:180, color:'#a96b36', light:'#f5e7d8', stroke:'#dec1a4', elapsed:'#d1c6bb'}
+  ],
+  wallpaper: {mac:{width:2880,height:1800,logicalW:1440,logicalH:900},desktop:{width:3840,height:2160,logicalW:1600,logicalH:900},phone:{width:1290,height:2796,logicalW:430,logicalH:932}}
+};
+const C={bg:'#f4f3ed',paper:'#fdfcf8',ink:'#27302a',muted:'#667367',line:'#dbe0d6',past:'#626f63',future:'#e0e5dc',now:'#47785f'};
+const DAY=86400000, fmtNum=n=>n.toLocaleString('en-IN');
+const params=new URLSearchParams(location.search);
+const allowedViews=['live','mobile','mac-wallpaper','desktop-wallpaper','phone-wallpaper'];
+const view=allowedViews.includes(params.get('view'))?params.get('view'):'live';
+const wallKind=view.endsWith('-wallpaper')?view.replace('-wallpaper',''):null;
+const testDate=params.get('date');
+const monthFmt=new Intl.DateTimeFormat('en-GB',{month:'short',timeZone:'UTC'});
+const dateFmt=new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
+const civilFmt=new Intl.DateTimeFormat('en-CA',{year:'numeric',month:'2-digit',day:'2-digit',timeZone:CONFIG.timezone});
+function parseDate(s){if(!/^\d{4}-\d{2}-\d{2}$/.test(s||''))return null;const d=new Date(s+'T00:00:00Z');return !isNaN(d)&&d.toISOString().slice(0,10)===s?d:null;}
+function civilToday(){if(parseDate(testDate))return parseDate(testDate);const p=Object.fromEntries(civilFmt.formatToParts(new Date()).map(v=>[v.type,v.value]));return parseDate(`${p.year}-${p.month}-${p.day}`);}
+function addDays(d,n){return new Date(d.getTime()+n*DAY);}
+function daysBetween(a,b){return Math.round((b-a)/DAY);}
+function addMonths(d,n){const out=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+n,1));const last=new Date(Date.UTC(out.getUTCFullYear(),out.getUTCMonth()+1,0)).getUTCDate();out.setUTCDate(Math.min(d.getUTCDate(),last));return out;}
+function completeMonths(a,b){let m=(b.getUTCFullYear()-a.getUTCFullYear())*12+b.getUTCMonth()-a.getUTCMonth();if(addMonths(a,m)>b)m--;return Math.max(0,m);}
+function dateLabel(d){return dateFmt.format(d);}
+function getState(today=civilToday()){
+ const birth=parseDate(CONFIG.birth), horizon=addMonths(birth,CONFIG.lifespanYears*12);
+ const lived=Math.max(0,daysBetween(birth,today)), total=daysBetween(birth,horizon), ageMonths=completeMonths(birth,today), ageDays=Math.max(0,daysBetween(addMonths(birth,ageMonths),today));
+ const missions=CONFIG.milestones.map((m,i)=>{const start=parseDate(m.start),end=addDays(start,m.duration-1),offset=daysBetween(start,today),elapsed=Math.max(0,Math.min(m.duration,offset)),left=m.duration-elapsed;return {...m,i,start,end,offset,elapsed,left,active:offset>=0&&offset<m.duration,ended:offset>=m.duration};});
+ const firstActive=missions.find(m=>m.active)?.i??-1;
+ return {today,birth,horizon,lived,total,ahead:Math.max(0,total-lived),weeks:Math.floor(lived/7),pct:Math.min(100,100*lived/total),age:`${Math.floor(ageMonths/12)}y ${ageMonths%12}m ${ageDays}d`,ageMonths,missions,firstActive};
+}
+// ===== 2. SMALL SVG PRIMITIVES =====
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]));
+const F='system-ui,-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif';
+function makeSVG(w,h,label){let p=[];const add=v=>p.push(v);const n=v=>Math.round(v*100)/100;
+ const rect=(x,y,W,H,fill,r=0,stroke='',sw=1,extra='')=>add(`<rect x="${n(x)}" y="${n(y)}" width="${n(W)}" height="${n(H)}" rx="${n(r)}" fill="${fill}"${stroke?` stroke="${stroke}" stroke-width="${sw}"`:''} ${extra}/>`);
+ const text=(x,y,s,size=12,fill=C.ink,weight=400,anchor='start',extra='')=>add(`<text x="${n(x)}" y="${n(y)}" fill="${fill}" font-size="${size}" font-weight="${weight}" text-anchor="${anchor}" ${extra}>${esc(s)}</text>`);
+ const line=(x,y,x2,y2,stroke=C.line,sw=1,extra='')=>add(`<line x1="${n(x)}" y1="${n(y)}" x2="${n(x2)}" y2="${n(y2)}" stroke="${stroke}" stroke-width="${sw}" ${extra}/>`);
+ const circle=(x,y,r,fill,stroke='',sw=1,title='')=>add(`<circle cx="${n(x)}" cy="${n(y)}" r="${n(r)}" fill="${fill}"${stroke?` stroke="${stroke}" stroke-width="${sw}"`:''}>${title?`<title>${esc(title)}</title>`:''}</circle>`);
+ const begin=(name,attrs='')=>add(`<g data-section="${esc(name)}" ${attrs}>`);const end=()=>add('</g>');
+ const result=()=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="${esc(label)}" font-family="${F}" style="font-variant-numeric:tabular-nums"><title>${esc(label)}</title>${p.join('')}</svg>`;
+ rect(0,0,w,h,C.bg);return {rect,text,line,circle,begin,end,result,add};
+}
+function dayState(m,j){return j<m.elapsed?'elapsed':m.active&&j===m.offset?'today':'future';}
+function drawCell(g,m,j,x,y,w,h,numbered){const state=dayState(m,j),fill=state==='today'?m.color:state==='elapsed'?m.elapsed:m.light,stroke=state==='today'?m.color:state==='elapsed'?m.elapsed:m.stroke;
+ g.add(`<g class="day-cell ${state}" data-milestone="${m.i}" data-day="${j+1}"><title>${esc(m.name+' · '+dateLabel(addDays(m.start,j))+' · '+(m.duration-j)+' days left · '+state)}</title>`);
+ g.rect(x,y,w,h,fill,numbered?3:1.3,stroke,numbered?.8:.65);
+ if(numbered)g.text(x+w/2,y+h/2+4,m.duration-j,Math.min(13,Math.max(9,w*.48)),state==='today'?'#fff':state==='elapsed'?'#657268':m.color,650,'middle');
+ g.end();
+}
+function drawDecade(g,s,k,x,y,w,pitch,r,small){g.begin('decade',`data-decade="${k}"`);g.text(x,y,`${k*10}–${k*10+9} yrs`,small?10.5:13,C.ink,680);if(!small)g.text(x+w,y,`${addMonths(s.birth,k*120).getUTCFullYear()}–${addMonths(s.birth,(k+1)*120).getUTCFullYear()}`,10,C.muted,400,'end');
+ for(let j=0;j<120;j++){const ix=k*120+j;const cx=x+r+(j%12)*pitch,cy=y+(small?11:17)+r+Math.floor(j/12)*pitch;const now=ix===s.ageMonths,fill=ix<s.ageMonths?C.past:now?C.now:C.future;g.add(`<g class="life-month ${now?'current':ix<s.ageMonths?'lived':'ahead'}" data-month="${ix}">`);g.circle(cx,cy,r,fill,now?C.now:'',now?1:0,`Age ${Math.floor(ix/12)}, month ${ix%12+1} · ${dateLabel(addMonths(s.birth,ix))}`);if(now)g.circle(cx,cy,r+1.5,'none',C.now,.8);g.end();}g.end();}
+function countdownLabel(m){return `${m.left} ${m.left===1?'day':'days'} left`;}
+function dueLabel(m){return m.ended?'Window ended · '+dateLabel(m.end):m.offset<0?'Starts '+dateLabel(m.start):'Due '+dateLabel(m.end);}
+function legend(g,x,y,small=false){const r=small?3:4.4,fs=small?10:11.5;g.circle(x+r,y-3,r,C.past);g.text(x+2*r+5,y,'Lived',fs,C.muted);g.circle(x+(small?56:63),y-3,r,C.now);g.text(x+(small?65:74),y,'Current month',fs,C.muted);g.circle(x+(small?158:186),y-3,r,C.future);g.text(x+(small?167:197),y,'Ahead',fs,C.muted);g.text(x+(small?217:254),y,'1 dot = 1 month',fs,C.muted);}
+function wideCells(g,m,x,y,w){const groups=[];for(let j=0;j<m.duration;j++){const d=addDays(m.start,j),key=`${d.getUTCFullYear()}-${d.getUTCMonth()}`;if(!groups.length||groups.at(-1).key!==key)groups.push({key,label:monthFmt.format(d).toUpperCase(),days:[]});groups.at(-1).days.push(j);}
+ const numbered=m.i===0,gap=numbered?3:2.0,groupGap=numbered?7:5;const cell=(w-(m.duration-groups.length)*gap-(groups.length-1)*groupGap)/m.duration;const h=numbered?34:21;let xx=x,edges=[];
+ for(const group of groups){g.text(xx,y-7,group.label,10,m.color,650,'start','letter-spacing=".7"');for(let k=0;k<group.days.length;k++){const j=group.days[k];drawCell(g,m,j,xx,y,cell,h,numbered);edges[j+1]=xx+cell;xx+=cell+(k===group.days.length-1?groupGap:gap);}}
+ if(m.i===2){for(let d=30;d<=m.duration;d+=30){const xx=edges[d];g.line(xx,y+h+2,xx,y+h+6,m.stroke,.9);g.text(xx,y+h+17,`${d}d`,9,C.muted,500,d===m.duration?'end':'middle');}}
+}
+// ===== 3. APPROVED CLASSIC WIDE LAYOUT =====
+function wide(s,w,h,wall=false){const g=makeSVG(w,h,`Life and execution dashboard, ${dateLabel(s.today)}`);const margin=wall?(w-1300)/2:38,x=margin,W=w-2*margin,p=x+23,R=x+W-23,top=wall?40:28;
+ g.text(x,top,'LIFE / EXECUTION',12,C.muted,700,'start','letter-spacing="1.8"');g.text(R,top+15,dateLabel(s.today),15,C.ink,650,'end');g.text(x,top+53,CONFIG.headline,47,C.ink,760,'start','letter-spacing="-1.6"');
+ const ly=top+81,lh=346;g.begin('life');g.rect(x,ly,W,lh,C.paper,13,C.line,1.15);g.text(p,ly+36,'Life status',21,C.ink,720);g.text(R,ly+35,`${CONFIG.lifespanYears}-YEAR PLANNING HORIZON`,10.5,C.muted,700,'end','letter-spacing="1.2"');
+ g.text(p,ly+96,s.pct.toFixed(1)+'%',52,C.ink,770,'start','letter-spacing="-1.8"');g.text(p,ly+118,'of life lived',13,C.muted);const barw=153;g.rect(p,ly+132,barw,5,C.future,2.5);g.rect(p,ly+132,barw*s.pct/100,5,C.past,2.5);
+ const stats=[['Current age',s.age],['Days lived',fmtNum(s.lived)],['Days ahead',fmtNum(s.ahead)],['Full weeks lived',fmtNum(s.weeks)]];const sx=p+200,sw=(R-sx)/4;
+ stats.forEach((v,i)=>{const xx=sx+i*sw;g.line(xx-13,ly+87,xx-13,ly+136,C.line,1.1);g.text(xx,ly+108,v[1],25,C.ink,720,'start','letter-spacing="-.55"');g.text(xx,ly+131,v[0],12.3,C.muted);});
+ const dg=(R-p-6*13)/7,pitch=Math.min(12.6,(dg-1)/12),r=pitch*.383;for(let k=0;k<7;k++)drawDecade(g,s,k,p+k*(dg+13),ly+166,dg,pitch,r,false);legend(g,p,ly+325);g.end();
+ const my=ly+lh+16,mh=280;g.begin('milestones');g.rect(x,my,W,mh,C.paper,13,C.line,1.15);g.text(p,my+35,'Three milestones',21,C.ink,720);g.text(R,my+34,'DAILY COUNTDOWN · 1 BOX = 1 DAY',10.5,C.muted,700,'end','letter-spacing="1.15"');
+ const labelW=218,gridX=p+labelW,gridW=R-gridX;for(const m of s.missions){const yy=my+58+m.i*72;if(m.i>0)g.line(p,yy-13,R,yy-13,C.line,1);g.begin('milestone',`data-index="${m.i}"`);g.text(p,yy+8,m.name,15,C.ink,710);g.text(p,yy+31,countdownLabel(m),m.i===s.firstActive?23:21,m.color,750,'start','letter-spacing="-.4"');g.text(p,yy+48,dueLabel(m),11,C.muted);wideCells(g,m,gridX,yy+18,gridW);g.end();}g.end();
+ const fy=my+mh+26;g.line(x,fy,R+23,fy,C.line,1);const mid=w/2;g.text(mid,fy+24,'THE WIN EQUATION',10,C.muted,700,'middle','letter-spacing="1.35"');g.add(`<text x="${mid}" y="${fy+49}" text-anchor="middle" font-size="16" font-weight="680" fill="${C.ink}">${esc(CONFIG.equation.replace(/WIN$/,''))}<tspan fill="${C.now}" font-weight="780">WIN</tspan></text>`);return g.result();}
+// ===== 4. COMPACT PHONE LAYOUT / CLOCK SAFE AREA =====
+function mobileCells(g,m,x,y,w){const cols=m.i===0?15:30,gap=m.i===0?2.5:1.8,cw=(w-gap*(cols-1))/cols,ch=m.i===0?22:7.7;for(let j=0;j<m.duration;j++)drawCell(g,m,j,x+(j%cols)*(cw+gap),y+Math.floor(j/cols)*(ch+2.1),cw,ch,m.i===0);}
+function phone(s,wall=false){const w=430,h=wall?932:724,g=makeSVG(w,h,`Life and execution dashboard, ${dateLabel(s.today)}`),x=13,W=404,p=x+14,R=x+W-14,top=wall?165:25;
+ g.text(x,top,'LIFE / EXECUTION',10,C.muted,700,'start','letter-spacing="1.45"');g.text(w-x,top,dateLabel(s.today),11.5,C.ink,650,'end');g.text(x,top+29,CONFIG.headline,27,C.ink,760,'start','letter-spacing="-.95"');
+ const ly=top+43,lh=297;g.begin('life');g.rect(x,ly,W,lh,C.paper,12,C.line,1);g.text(p,ly+22,'Life status',16,C.ink,730);g.text(R,ly+21,`${CONFIG.lifespanYears}-YEAR HORIZON`,9,C.muted,650,'end','letter-spacing=".7"');
+ g.text(p,ly+57,s.pct.toFixed(1)+'%',34,C.ink,770,'start','letter-spacing="-1"');g.text(p+112,ly+55,'of life lived',10.5,C.muted);g.text(R,ly+55,s.age,19,C.ink,700,'end','letter-spacing="-.45"');g.text(R,ly+68,'Current age',10,C.muted,400,'end');g.rect(p,ly+65,100,4,C.future,2);g.rect(p,ly+65,s.pct,4,C.past,2);
+ const stats=[['Days lived',fmtNum(s.lived)],['Days ahead',fmtNum(s.ahead)],['Full weeks lived',fmtNum(s.weeks)]];const sw=(R-p)/3;stats.forEach((a,i)=>{const xx=p+i*sw;if(i)g.line(xx-6,ly+79,xx-6,ly+105,C.line);g.text(xx,ly+90,a[1],18,C.ink,720);g.text(xx,ly+104,a[0],10,C.muted);});
+ const dw=(R-p-3*9)/4,pitch=Math.min(6.2,(dw-.5)/12),r=pitch*.38;for(let k=0;k<7;k++)drawDecade(g,s,k,p+(k%4)*(dw+9),ly+122+Math.floor(k/4)*81,dw,pitch,r,true);legend(g,p,ly+284,true);g.end();
+ const my=ly+lh+10,mh=278;g.begin('milestones');g.rect(x,my,W,mh,C.paper,12,C.line,1);g.text(p,my+23,'Three milestones',16,C.ink,730);g.text(R,my+22,'1 BOX = 1 DAY',9,C.muted,700,'end','letter-spacing=".65"');
+ const rowY=[my+45,my+111,my+181];for(const m of s.missions){let yy=rowY[m.i];if(m.i>0)g.line(p,yy-15,R,yy-15,C.line,1);g.begin('milestone',`data-index="${m.i}"`);g.text(p,yy,m.name,13.5,C.ink,720);g.text(R,yy,countdownLabel(m),m.i===s.firstActive?17:15.5,m.color,750,'end','letter-spacing="-.2"');g.text(p,yy+15,dueLabel(m),10,C.muted);mobileCells(g,m,p,yy+21,R-p);g.end();}g.end();
+ const fy=my+mh+13;g.line(x,fy,w-x,fy,C.line);g.text(w/2,fy+17,'THE WIN EQUATION',9,C.muted,700,'middle','letter-spacing="1.15"');g.add(`<text x="${w/2}" y="${fy+33}" text-anchor="middle" font-size="11.2" font-weight="690" fill="${C.ink}">${esc(CONFIG.equation.replace(/WIN$/,''))}<tspan fill="${C.now}" font-weight="780">WIN</tspan></text>`);return g.result();}
+// ===== 5. LIVE VIEW AND PNG EXPORT =====
+function renderWallpaper(kind,state=getState()){const p=CONFIG.wallpaper[kind];if(!p)throw Error('Unknown wallpaper preset');return kind==='phone'?phone(state,true):wide(state,p.logicalW,p.logicalH,true);}
+async function wallpaperPNG(kind,state=getState()){
+ const p=CONFIG.wallpaper[kind];if(!p)throw Error('Unknown wallpaper preset');const svg=renderWallpaper(kind,state);const blob=new Blob([svg],{type:'image/svg+xml;charset=utf-8'}),url=URL.createObjectURL(blob);
+ try{const img=new Image();await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=()=>reject(Error('Wallpaper rendering failed'));img.src=url;});const canvas=document.createElement('canvas');canvas.width=p.width;canvas.height=p.height;const ctx=canvas.getContext('2d');ctx.fillStyle=C.bg;ctx.fillRect(0,0,p.width,p.height);ctx.drawImage(img,0,0,p.width,p.height);return canvas.toDataURL('image/png');}finally{URL.revokeObjectURL(url);}
+}
+function hrefFor(v){const q=new URLSearchParams();if(v!=='live')q.set('view',v);if(parseDate(testDate))q.set('date',testDate);return location.pathname+(q.size?'?'+q.toString():'');}
+function buildTools(){const nav=document.querySelector('#tools');if(wallKind){nav.innerHTML=`<a class="control" href="${esc(hrefFor('live'))}">Back to dashboard</a><button data-save="${wallKind}">Download PNG · ${CONFIG.wallpaper[wallKind].width} × ${CONFIG.wallpaper[wallKind].height}</button>`;}else{nav.innerHTML=['mac','desktop','phone'].map(k=>`<a class="control" href="${esc(hrefFor(k+'-wallpaper'))}">${k==='mac'?'Mac':k==='desktop'?'Desktop':'Phone'} wallpaper</a>`).join('')+`<button data-save="${innerWidth<720?'phone':'mac'}">Download wallpaper</button>`;}
+ nav.addEventListener('click',async e=>{const b=e.target.closest('[data-save]');if(!b)return;b.disabled=true;const text=b.textContent;b.textContent='Rendering…';try{const a=document.createElement('a');a.download=`life-${b.dataset.save}-${getState().today.toISOString().slice(0,10)}.png`;a.href=await wallpaperPNG(b.dataset.save);document.body.append(a);a.click();a.remove();}catch(err){alert(err.message+' — try another browser.');}finally{b.disabled=false;b.textContent=text;}});
+}
+let lastKey='';function render(force=false){const s=getState(),small=view==='mobile'||innerWidth<=720,key=s.today.toISOString()+view+small;if(!force&&key===lastKey)return;lastKey=key;document.body.classList.toggle('wallpaper',!!wallKind);document.querySelector('#scene').innerHTML=wallKind?renderWallpaper(wallKind,s):small?phone(s):wide(s,1440,850);document.querySelector('#summary').textContent=`${dateLabel(s.today)}. ${s.pct.toFixed(1)} percent of planned life lived. Age ${s.age}. ${fmtNum(s.lived)} days lived, ${fmtNum(s.ahead)} days ahead, ${fmtNum(s.weeks)} full weeks lived. ${s.missions.map(m=>m.name+': '+countdownLabel(m)).join('. ')}.`;document.querySelector('#note').textContent=parseDate(testDate)?'Preview date override · remove the date parameter to return to live mode.':'Planning horizon, not a prediction. Wallpaper images are snapshots.';const b=document.querySelector('#tools button[data-save]');if(b&&!wallKind)b.dataset.save=small?'phone':'mac';}
+window.lifeDashboard={config:CONFIG,getState,renderWallpaper,wallpaperPNG,parseDate};buildTools();render(true);setInterval(render,15000);window.addEventListener('resize',()=>render());window.addEventListener('focus',()=>render());document.addEventListener('visibilitychange',()=>{if(!document.hidden)render();});
+</script></body></html>
